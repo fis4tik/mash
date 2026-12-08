@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Дневник</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;700&amp;family=Unbounded:wght@500;700&amp;display=swap">
+<style>
+:root,[data-th=neo],[data-th=tg]{--bg:#0a0c18;--card:#141830;--tx:#eef0ff;--mut:#8e94c0;--ac:#7c6cff;--bd:#242a52;--hero:linear-gradient(135deg,#3b2fd1,#7c3aed 60%,#06b6d4);--g5:#34d399;--g4:#60a5fa;--g3:#fbbf24;--g2:#f87171;color-scheme:dark}
+[data-th=paper]{--bg:#eef1f8;--card:#fff;--tx:#161a33;--mut:#657090;--ac:#2f5bff;--bd:#dfe4f1;--hero:linear-gradient(135deg,#2f5bff,#6aa0ff);--g5:#16a34a;--g4:#2563eb;--g3:#d97706;--g2:#dc2626;color-scheme:light}
+[data-th=mint]{--bg:#e8f5ee;--card:#fff;--tx:#0f2a21;--mut:#5b7a6d;--ac:#0f9d6e;--bd:#d3e8dd;--hero:linear-gradient(135deg,#0b7f58,#5fd3a6);--g5:#15803d;--g4:#0369a1;--g3:#b45309;--g2:#b91c1c;color-scheme:light}
+[data-th=sunset]{--bg:#1c1020;--card:#2a1830;--tx:#fff1ea;--mut:#c9a3b8;--ac:#ff7a59;--bd:#432a4a;--hero:linear-gradient(135deg,#ff7a59,#c026d3);--g5:#4ade80;--g4:#7dd3fc;--g3:#fcd34d;--g2:#fb7185;color-scheme:dark}
+[data-th=tg]{--hero:linear-gradient(135deg,var(--ac),color-mix(in srgb,var(--ac) 45%,#fff))}
+:root{--acs:color-mix(in srgb,var(--ac) 16%,var(--card));box-sizing:border-box;padding-top:env(safe-area-inset-top,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 Onest,system-ui,sans-serif}
+main{max-width:640px;margin:0 auto;padding:14px 14px calc(96px + env(safe-area-inset-bottom,0px))}
+h2,.num{font-family:Unbounded,Onest,system-ui,sans-serif;font-weight:700;letter-spacing:-.02em}
+h2{font-size:15px;margin:0 0 12px}
+.view{display:none}.view.on{display:block}
+.sub{color:var(--mut);font-size:13px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:20px;padding:16px;margin-bottom:12px}
+.hero{background:var(--hero);color:#fff;border-radius:26px;padding:20px;display:flex;align-items:center;gap:18px;margin-bottom:12px}
+.hero svg{flex:0 0 auto}.hero .big{font-size:34px;line-height:1}
+.hero .meta{display:flex;gap:14px;margin-top:8px;font-size:13px;opacity:.92;flex-wrap:wrap}
+.hi{font-size:13px;opacity:.9;margin-bottom:4px}
+.bar{display:flex;justify-content:space-between;align-items:center;margin:14px 2px 10px}
+.seg{display:flex;background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:3px}
+.seg button{border:0;background:none;color:var(--mut);padding:5px 12px;border-radius:9px;font:inherit;font-size:13px;cursor:pointer}
+.seg button.on{background:var(--ac);color:#fff}
+.grid{display:grid;gap:10px}
+.grid.cards{grid-template-columns:repeat(auto-fill,minmax(280px,1fr))}
+.subj{background:var(--card);border:1px solid var(--bd);border-radius:18px;padding:14px;position:relative;overflow:hidden}
+.subj:before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--c)}
+.subj header{display:flex;justify-content:space-between;align-items:center;gap:8px;cursor:pointer}
+.subj h3{margin:0;font-size:16px}
+.avg{font-size:26px;color:var(--c);text-align:right;line-height:1}
+.avg small{display:block;font:500 11px Onest,sans-serif;color:var(--mut);margin-top:3px}
+.chips{display:flex;flex-wrap:wrap;gap:5px;margin:10px 0 4px;align-items:center}
+.chip{border:0;border-radius:9px;padding:3px 9px;font:700 14px Onest,sans-serif;color:#fff;background:var(--c);cursor:pointer}
+.chip small{font-weight:500;opacity:.85}
+.chip.g3,.chip.g4,.chip.g5{color:#fff}
+.spark{margin-left:auto}
+.need{font-size:13px;border-top:1px dashed var(--bd);padding-top:8px;margin-top:8px}
+.need p{margin:0 0 6px}
+.tag{display:inline-block;background:var(--acs);color:var(--ac);border-radius:8px;padding:2px 9px;margin:2px 3px 2px 0;font-size:12.5px}
+.list .need,.list .chips{display:none}.list .subj.open .need,.list .subj.open .chips{display:flex}.list .subj.open .need{display:block}
+.g5{--c:var(--g5)}.g4{--c:var(--g4)}.g3{--c:var(--g3)}.g2{--c:var(--g2)}.g0{--c:var(--mut)}
+label{font-size:12px;color:var(--mut);display:block;margin-bottom:3px}
+input,select,textarea{font:inherit;color:var(--tx);background:var(--bg);border:1px solid var(--bd);border-radius:12px;padding:9px 11px;width:100%}
+textarea{min-height:90px;resize:vertical}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end}.row>div{flex:1 1 110px}
+.btn{background:var(--ac);color:#fff;border:0;border-radius:12px;padding:10px 15px;font:700 14px Onest,sans-serif;cursor:pointer}
+.btn.alt{background:var(--acs);color:var(--ac)}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+.ul{list-style:none;margin:0;padding:0}
+.ul li{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid var(--bd)}
+.ul li:last-child{border:0}
+.pill{font-size:12px;border-radius:8px;padding:2px 8px;background:var(--acs);color:var(--ac);white-space:nowrap}
+.late{background:var(--g2);color:#fff}.soon{background:var(--g3);color:#fff}
+.res{background:var(--acs);border-radius:14px;padding:12px;margin-top:10px}
+.x{background:none;border:0;color:var(--mut);cursor:pointer;font-size:18px;padding:4px 8px}
+.empty{color:var(--mut);text-align:center;padding:22px 8px}
+.themes{display:flex;gap:8px;flex-wrap:wrap}
+.th{border:2px solid var(--bd);background:var(--card);color:var(--tx);border-radius:14px;padding:8px 12px;font:inherit;font-size:13px;cursor:pointer;display:flex;align-items:center;gap:7px}
+.th i{width:16px;height:16px;border-radius:50%;display:block}
+.th.on{border-color:var(--ac)}
+nav{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(10px + env(safe-area-inset-bottom,0px));width:min(420px,calc(100% - 24px));display:flex;background:color-mix(in srgb,var(--card) 88%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid var(--bd);border-radius:22px;padding:5px;z-index:5}
+nav button{flex:1;border:0;background:none;color:var(--mut);font:500 11px Onest,sans-serif;padding:7px 0;border-radius:17px;cursor:pointer}
+nav button b{display:block;font-size:18px;line-height:1.1}
+nav button.on{background:var(--acs);color:var(--ac)}
+</style>
+</head>
+<body>
+<main>
+<section class="view on" id="v-home">
+  <div class="hero" id="hero"></div>
+  <div class="card" id="insight" hidden></div>
+  <div class="bar"><h2 style="margin:0">Предметы</h2>
+    <div class="seg" id="lay"><button data-l="cards">Карточки</button><button data-l="list">Список</button></div></div>
+  <div class="grid cards" id="subjects"></div>
+</section>
+
+<section class="view" id="v-calc">
+  <div class="card">
+    <h2>А что если…</h2>
+    <div class="row">
+      <div style="flex-basis:100%"><label for="wsub">Предмет</label><select id="wsub"></select></div>
+      <div><label for="wg">Оценка</label><select id="wg"><option>5</option><option>4</option><option>3</option><option selected>2</option></select></div>
+      <div><label for="ww">Вес</label><select id="ww"><option value="1">1 — обычная</option><option value="2">2 — контрольная</option></select></div>
+    </div>
+    <div class="res" id="wres"></div>
+    <div style="margin-top:10px"><button class="btn alt" id="wadd" type="button">Записать как настоящую</button></div>
+  </div>
+  <div class="card">
+    <h2>Добавить оценку</h2>
+    <div class="row">
+      <div style="flex-basis:100%"><label for="asub">Предмет</label><input id="asub" list="dl" placeholder="Алгебра"></div>
+      <div><label for="ag">Оценка</label><select id="ag"><option>5</option><option>4</option><option>3</option><option>2</option></select></div>
+      <div><label for="aw">Вес</label><select id="aw"><option value="1">1</option><option value="2">2</option></select></div>
+      <div><label for="ad">Дата</label><input id="ad" type="date"></div>
+    </div>
+    <button class="btn" id="aadd" type="button" style="margin-top:10px;width:100%">Добавить</button>
+  </div>
+  <datalist id="dl"></datalist>
+</section>
+
+<section class="view" id="v-plan">
+  <div class="card">
+    <h2>Контрольные и домашки</h2>
+    <div class="row">
+      <div style="flex-basis:100%"><label for="tsub">Предмет</label><input id="tsub" list="dl"></div>
+      <div><label for="tt">Тип</label><select id="tt"><option>Контрольная</option><option>Домашка</option><option>Самостоятельная</option></select></div>
+      <div><label for="td">Срок</label><input id="td" type="date"></div>
+      <div style="flex-basis:100%"><label for="tn">Заметка</label><input id="tn" placeholder="§12–14"></div>
+    </div>
+    <button class="btn" id="tadd" type="button" style="margin:10px 0 4px;width:100%">Добавить</button>
+    <ul class="ul" id="tasks"></ul>
+  </div>
+  <div class="card"><h2>Недавние оценки</h2><ul class="ul" id="recent"></ul></div>
+</section>
+
+<section class="view" id="v-data">
+  <div class="card">
+    <h2>Оформление</h2>
+    <div class="themes" id="themes"></div>
+    <div class="row" style="margin-top:12px"><div><label for="thr">Округление вверх начиная с</label><select id="thr"><option value="0.5">x,5 (математическое)</option><option value="0.6">x,6 (как в части школ)</option></select></div></div>
+  </div>
+  <div class="card">
+    <h2>Вставить из дневника МЭШ</h2>
+    <p class="sub" style="margin-top:0">Строка: предмет и оценки через пробел или запятую. Вес: 5*2.</p>
+    <textarea id="paste" placeholder="Алгебра: 5 4 5*2 3&#10;История 4, 4, 5"></textarea>
+    <div class="row" style="margin-top:8px">
+      <div style="flex:0 0 auto"><button class="btn" id="imp" type="button">Разобрать</button></div>
+      <div style="flex:0 0 auto"><button class="btn alt" id="demo" type="button">Демо</button></div>
+      <div style="flex:0 0 auto"><button class="btn alt" id="clr" type="button">Очистить всё</button></div>
+    </div>
+    <div class="sub" id="impmsg" style="margin-top:8px"></div>
+  </div>
+  <div class="card">
+    <h2>Таблица оценок</h2>
+    <div class="row">
+      <div style="flex:0 0 auto"><button class="btn" id="csv" type="button">Скопировать CSV</button></div>
+      <div style="flex:0 0 auto"><button class="btn alt" id="dl2" type="button">Скачать .csv</button></div>
+    </div>
+    <textarea id="csvout" readonly style="margin-top:8px" aria-label="CSV"></textarea>
+    <div class="sub">Для Excel и Google Таблиц, разделитель — точка с запятой.</div>
+  </div>
+</section>
+</main>
+
+<nav id="nav">
+  <button data-go="home" class="on"><b>◉</b>Оценки</button>
+  <button data-go="calc"><b>✦</b>Прогноз</button>
+  <button data-go="plan"><b>☑</b>Дела</button>
+  <button data-go="data"><b>⚙</b>Данные</button>
+</nav>
+
+<script>
+const $=s=>document.querySelector(s);
+const tg=(window.Telegram&&Telegram.WebApp&&Telegram.WebApp.initData)?Telegram.WebApp:null;
+const cs=tg&&tg.CloudStorage;
+const hap=()=>{try{tg&&tg.HapticFeedback.selectionChanged()}catch(e){}};
+let st={g:[],t:[],thr:0.5,n:1,th:tg?'tg':'neo',lay:'cards'};
+const THEMES=[['tg','Как в Telegram','var(--ac)'],['neo','Неон','linear-gradient(135deg,#7c3aed,#06b6d4)'],['paper','Бумага','linear-gradient(135deg,#2f5bff,#6aa0ff)'],['mint','Мята','linear-gradient(135deg,#0b7f58,#5fd3a6)'],['sunset','Закат','linear-gradient(135deg,#ff7a59,#c026d3)']];
+function save(){
+  const s=JSON.stringify(st);
+  try{localStorage.setItem('diary-v2',s)}catch(e){}
+  if(cs){const p=s.match(/[\s\S]{1,3000}/g)||[];p.forEach((x,i)=>cs.setItem('c'+i,x));cs.setItem('n',String(p.length))}
+}
+function load(done){
+  try{const r=localStorage.getItem('diary-v2');if(r)st=Object.assign(st,JSON.parse(r))}catch(e){}
+  if(!cs)return done();
+  cs.getItem('n',(e,n)=>{n=+n;if(!n)return done();const k=[...Array(n).keys()].map(i=>'c'+i);
+    cs.getItems(k,(e2,r)=>{try{st=Object.assign(st,JSON.parse(k.map(x=>r[x]).join('')))}catch(x){}done()})});
+}
+const today=()=>new Date().toISOString().slice(0,10);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const f2=n=>n.toFixed(2).replace('.',',');
+const fmt=d=>{const a=d.split('-');return a[2]+'.'+a[1]};
+const subjects=()=>[...new Set(st.g.map(x=>x.s))];
+function stat(s,extra){let S=0,W=0;const l=st.g.filter(x=>x.s===s);l.concat(extra||[]).forEach(x=>{S+=x.v*x.w;W+=x.w});return{l,S,W,a:W?S/W:0}}
+const rnd=a=>a?Math.max(2,Math.min(5,Math.floor(a+1-st.thr))):0;
+function opts(S,W,target){
+  const need=target-1+st.thr,out=[];
+  for(const w of [1,2])for(const v of [5,4]){
+    if(v<=need)continue;
+    let n=Math.ceil((need*W-S)/(w*(v-need))-1e-9);if(n<1)n=1;
+    if(n<=12)out.push({v,w,n});
+  }
+  return out;
+}
+const label=o=>`${o.n}× «${o.v}»${o.w==2?' за контрольную':''}`;
+function nextBest(s){
+  const {S,W,a}=stat(s);if(!W)return null;const r=rnd(a);if(r>=5)return null;
+  const o=opts(S,W,r+1).sort((x,y)=>x.n-y.n)[0];return o?{s,o,t:r+1}:null;
+}
+function theme(){
+  const r=document.documentElement;r.dataset.th=st.th;
+  const keys={'--bg':'secondary_bg_color','--card':'bg_color','--tx':'text_color','--mut':'hint_color','--ac':'button_color'};
+  Object.keys(keys).forEach(k=>{
+    if(st.th==='tg'&&tg&&tg.themeParams&&tg.themeParams[keys[k]])r.style.setProperty(k,tg.themeParams[keys[k]]);else r.style.removeProperty(k);
+  });
+  if(st.th==='tg'&&tg){r.style.setProperty('--bd','color-mix(in srgb,var(--tx) 12%,var(--card))')}else r.style.removeProperty('--bd');
+}
+function spark(l){
+  if(l.length<2)return'';
+  const s=l.slice().sort((a,b)=>a.d.localeCompare(b.d)||a.id-b.id);let S=0,W=0;
+  const p=s.map(x=>{S+=x.v*x.w;W+=x.w;return S/W});
+  const lo=Math.min(...p,2),hi=5,pts=p.map((v,i)=>`${(i/(p.length-1)*70+2).toFixed(1)},${(24-(v-lo)/(hi-lo)*22).toFixed(1)}`).join(' ');
+  return `<svg class="spark" width="74" height="26" viewBox="0 0 74 26" aria-label="Динамика"><polyline points="${pts}" fill="none" stroke="var(--c)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+}
+function card(s){
+  const {l,S,W,a}=stat(s),r=rnd(a);
+  let need=r<5?[r+1,r+2].filter(t=>t<=5).map(t=>{const o=opts(S,W,t);return `<p><b>До «${t}»:</b> ${o.length?o.slice(0,4).map(x=>'<span class="tag">'+label(x)+'</span>').join(''):'за 12 оценок не достать'}</p>`}).join(''):'<p><b>Пятёрка</b> есть, держи её.</p>';
+  if(r>2){let k=0,SS=S,WW=W;const n2=r-1+st.thr;while(k<12){SS+=2;WW+=1;if(SS/WW<n2)break;k++}need+=`<p class="sub">Запас по двойкам: ${k>=12?'много':k}</p>`}
+  const open=st.open&&st.open[s]?' open':'';
+  return `<div class="subj g${r||0}${open}" data-s="${esc(s)}"><header data-open="${esc(s)}"><h3>${esc(s)}</h3><div class="avg num">${f2(a)}<small>итог «${r}»</small></div></header>
+  <div class="chips">${l.slice().sort((x,y)=>x.d.localeCompare(y.d)||x.id-y.id).map(x=>`<button class="chip g${x.v}" data-g="${x.id}" title="Нажми, чтобы удалить">${x.v}${x.w==2?' <small>×2</small>':''}</button>`).join('')}${spark(l)}</div>
+  <div class="need">${need}</div></div>`;
+}
+function what(){
+  const s=$('#wsub').value;
+  if(!s){$('#wres').textContent='Сначала добавь оценки.';return}
+  const v=+$('#wg').value,w=+$('#ww').value,b=stat(s),n=stat(s,[{v,w}]),d=n.a-b.a,rb=rnd(b.a),rn=rnd(n.a);
+  $('#wres').innerHTML=`<b>${esc(s)}</b>: было ${f2(b.a)} (итог «${rb}»), станет <b>${f2(n.a)}</b> (итог «${rn}»), <b style="color:var(--g${d>=0?5:2})">${d>=0?'+':'−'}${f2(Math.abs(d))}</b>.${rn!==rb?` <b>Итоговая ${rn>rb?'вырастет':'упадёт'}.</b>`:''}`;
+}
+function render(){
+  theme();
+  const subs=subjects(),avgs=subs.map(s=>stat(s).a).filter(Boolean);
+  const total=avgs.length?avgs.reduce((x,y)=>x+y,0)/avgs.length:0;
+  const next=st.t.slice().sort((a,b)=>a.d.localeCompare(b.d))[0];
+  const u=tg&&tg.initDataUnsafe&&tg.initDataUnsafe.user;
+  const C=2*Math.PI*36,off=C*(1-Math.min(total,5)/5);
+  $('#hero').innerHTML=`<svg width="92" height="92" viewBox="0 0 92 92"><circle cx="46" cy="46" r="36" fill="none" stroke="rgba(255,255,255,.25)" stroke-width="9"/><circle cx="46" cy="46" r="36" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${off.toFixed(1)}" transform="rotate(-90 46 46)"/><text x="46" y="52" text-anchor="middle" fill="#fff" font-family="Unbounded,sans-serif" font-weight="700" font-size="18">${total?f2(total):'—'}</text></svg>
+  <div><div class="hi">${u?'Привет, '+esc(u.first_name):'Общий средний балл'}</div><div class="big num">${subs.length} ${subs.length==1?'предмет':'предметов'}</div>
+  <div class="meta"><span>${st.g.length} оценок</span><span>${next?esc(next.s)+': '+esc(next.t).toLowerCase()+', '+fmt(next.d):'дел нет'}</span></div></div>`;
+  const nb=subs.map(nextBest).filter(Boolean).sort((a,b)=>a.o.n-b.o.n)[0];
+  const low=subs.map(s=>({s,a:stat(s).a})).sort((a,b)=>a.a-b.a)[0];
+  const ins=$('#insight');ins.hidden=!subs.length;
+  if(subs.length)ins.innerHTML=`<h2>Совет</h2>${nb?`Проще всего поднять <b>${esc(nb.s)}</b> до «${nb.t}»: хватит ${label(nb.o)}. `:''}Сильнее всего балл тянет вниз <b>${esc(low.s)}</b> (${f2(low.a)}).`;
+  const g=$('#subjects');g.className='grid '+st.lay;
+  g.innerHTML=subs.length?subs.map(card).join(''):'<div class="empty card">Пока пусто. Вставь оценки во вкладке «Данные» или нажми «Демо».</div>';
+  document.querySelectorAll('#lay button').forEach(b=>b.classList.toggle('on',b.dataset.l===st.lay));
+  $('#dl').innerHTML=subs.map(s=>`<option value="${esc(s)}">`).join('');
+  const cur=$('#wsub').value;$('#wsub').innerHTML=subs.map(s=>`<option>${esc(s)}</option>`).join('');if(subs.includes(cur))$('#wsub').value=cur;
+  what();
+  const rec=st.g.slice().sort((a,b)=>b.d.localeCompare(a.d)||b.id-a.id).slice(0,8);
+  $('#recent').innerHTML=rec.length?rec.map(x=>`<li><span><b class="num" style="color:var(--g${x.v})">${x.v}</b> ${x.w==2?'<span class="pill">вес 2</span> ':''}${esc(x.s)}</span><span class="sub">${fmt(x.d)}</span></li>`).join(''):'<li class="empty">Оценок нет</li>';
+  const td=today();
+  $('#tasks').innerHTML=st.t.length?st.t.slice().sort((a,b)=>a.d.localeCompare(b.d)).map(x=>{
+    const d=Math.round((new Date(x.d)-new Date(td))/864e5),c=d<0?'late':d<=2?'soon':'';
+    const w=d<0?'просрочено':d==0?'сегодня':d==1?'завтра':'через '+d+' дн.';
+    return `<li><span><b>${esc(x.s)}</b> · ${esc(x.t)}${x.n?'<br><span class="sub">'+esc(x.n)+'</span>':''}</span><span><span class="pill ${c}">${w}</span><button class="x" data-t="${x.id}" aria-label="Готово">✓</button></span></li>`}).join(''):'<li class="empty">Ничего не запланировано</li>';
+  $('#themes').innerHTML=THEMES.filter(t=>t[0]!=='tg'||tg).map(t=>`<button class="th${st.th===t[0]?' on':''}" data-th="${t[0]}"><i style="background:${t[2]}"></i>${t[1]}</button>`).join('');
+  $('#csvout').value=csv();
+  $('#thr').value=String(st.thr);
+}
+function csv(){
+  const subs=subjects();
+  return 'Предмет;Оценка;Вес;Дата\n'+st.g.slice().sort((a,b)=>a.s.localeCompare(b.s)||a.d.localeCompare(b.d)).map(x=>[x.s,x.v,x.w,x.d].join(';')).join('\n')+(subs.length?'\n\nПредмет;Средний балл;Итог\n'+subs.map(s=>{const a=stat(s).a;return [s,f2(a),rnd(a)].join(';')}).join('\n'):'');
+}
+function addG(s,v,w,d){st.g.push({id:st.n++,s:s.trim(),v:+v,w:+w,d:d||today()})}
+const commit=()=>{save();render()};
+document.addEventListener('click',e=>{
+  const T=e.target.closest.bind(e.target);
+  let x;
+  if(x=T('[data-g]')){st.g=st.g.filter(y=>y.id!=x.dataset.g);hap();return commit()}
+  if(x=T('[data-t]')){st.t=st.t.filter(y=>y.id!=x.dataset.t);hap();return commit()}
+  if(x=T('[data-open]')){const s=x.dataset.open;st.open=st.open||{};st.open[s]=!st.open[s];hap();return commit()}
+  if(x=T('[data-l]')){st.lay=x.dataset.l;hap();return commit()}
+  if(x=T('[data-th]')){st.th=x.dataset.th;hap();return commit()}
+  if(x=T('[data-go]')){
+    document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+x.dataset.go));
+    document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b===x));hap();scrollTo(0,0);
+  }
+});
+['wsub','wg','ww'].forEach(i=>$('#'+i).addEventListener('change',what));
+$('#wadd').onclick=()=>{const s=$('#wsub').value;if(!s)return;addG(s,$('#wg').value,$('#ww').value);commit()};
+$('#aadd').onclick=()=>{const s=$('#asub').value.trim();if(!s){$('#asub').focus();return}addG(s,$('#ag').value,$('#aw').value,$('#ad').value);$('#asub').value='';commit()};
+$('#tadd').onclick=()=>{const s=$('#tsub').value.trim(),d=$('#td').value;if(!s||!d){(s?$('#td'):$('#tsub')).focus();return}st.t.push({id:st.n++,s,t:$('#tt').value,d,n:$('#tn').value.trim()});$('#tn').value='';commit()};
+$('#imp').onclick=()=>{
+  let cnt=0;
+  $('#paste').value.split(/\n+/).forEach(line=>{
+    line=line.trim();if(!line)return;
+    const m=line.match(/^(.*?)[\s:\-–—\t]+((?:[2-5](?:\s*[*x×х]\s*[12])?[\s,;]*)+)$/i);if(!m||!m[1].trim())return;
+    let k;const re=/([2-5])(?:\s*[*x×х]\s*([12]))?/gi;
+    while((k=re.exec(m[2]))){addG(m[1].replace(/[:\-–—]+$/,''),k[1],k[2]||1);cnt++}
+  });
+  $('#impmsg').textContent=cnt?`Добавлено оценок: ${cnt}.`:'Оценок не нашёл. Формат строки: «Алгебра 5 4 5*2».';
+  if(cnt){$('#paste').value='';commit()}
+};
+$('#demo').onclick=()=>{
+  const D={'Алгебра':[[5,1],[4,1],[3,1],[5,2],[4,1]],'Геометрия':[[4,1],[4,1],[3,2],[5,1]],'История':[[5,1],[5,1],[4,1]],'Физика':[[3,1],[4,1],[3,1],[3,2],[4,1]],'Русский язык':[[4,1],[5,1],[4,2],[4,1]],'Английский':[[5,1],[5,1],[4,1],[5,2]]};
+  const p=n=>{const d=new Date();d.setDate(d.getDate()+n);return d.toISOString().slice(0,10)};
+  Object.keys(D).forEach(s=>D[s].forEach((x,i)=>addG(s,x[0],x[1],p(-(D[s].length-i)*3))));
+  st.t.push({id:st.n++,s:'Физика',t:'Контрольная',d:p(2),n:'Законы Ньютона'},{id:st.n++,s:'Алгебра',t:'Домашка',d:p(1),n:'№ 214–220'},{id:st.n++,s:'История',t:'Самостоятельная',d:p(6),n:''});
+  commit()
+};
+$('#clr').onclick=()=>{const b=$('#clr');if(b.dataset.s){st.g=[];st.t=[];st.n=1;delete b.dataset.s;b.textContent='Очистить всё';commit()}else{b.dataset.s=1;b.textContent='Точно очистить?'}};
+$('#csv').onclick=()=>{
+  const t=$('#csvout').value,b=$('#csv');let ok=false;
+  const done=()=>{b.textContent='Скопировано';setTimeout(()=>b.textContent='Скопировать CSV',2000)};
+  try{if(navigator.clipboard){navigator.clipboard.writeText(t).then(done,()=>{});return}}catch(e){}
+  const ta=$('#csvout');ta.focus();ta.select();try{ok=document.execCommand('copy')}catch(e){}
+  if(ok)done();else b.textContent='Текст выделен, копируй';
+};
+$('#dl2').onclick=()=>{try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+csv()],{type:'text/csv;charset=utf-8'}));a.download='ocenki.csv';document.body.appendChild(a);a.click();a.remove()}catch(e){}};
+$('#thr').onchange=e=>{st.thr=+e.target.value;commit()};
+$('#ad').value=today();
+if(tg){try{tg.ready();tg.expand();tg.onEvent('themeChanged',render)}catch(e){}}
+load(render);
+</script>
+</body>
+</html>
